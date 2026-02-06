@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1e40af">
+    <title>Hymns ለእየሱስ - Ethiopian Protestant Songs</title>
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+            overscroll-behavior: none;
+        }
+
+        .amharic-text {
+            font-family: 'Noto Sans Ethiopic', sans-serif;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+
+        .nav-item.active {
+            color: #1e40af;
+        }
+
+        .song-card {
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .song-card:active {
+            transform: scale(0.98);
+            background-color: rgba(30, 64, 175, 0.05);
+        }
+
+        .song-card.favorite {
+            border-left-color: #dc2626;
+        }
+
+        .lyrics-view {
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .search-bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            z-index: 50;
+        }
+
+        .content-wrapper {
+            padding-bottom: 80px;
+            min-height: 100vh;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        .dark .modal-content {
+            background: #1f2937;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .dark {
+            background-color: #111827;
+            color: #f3f4f6;
+        }
+
+        .dark .song-card {
+            background-color: #1f2937;
+            border-color: #374151;
+        }
+
+        .dark .search-bar,
+        .dark .bottom-nav {
+            background-color: rgba(31, 41, 55, 0.95);
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-weight: 500;
+        }
+
+        .filter-chip {
+            transition: all 0.2s ease;
+        }
+
+        .filter-chip.active {
+            background-color: #1e40af;
+            color: white;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: #d1d5db;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #1e40af;
+            cursor: pointer;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="app" class="content-wrapper">
+        <!-- All Songs Tab -->
+        <div id="tab-songs" class="tab-content active">
+            <div class="search-bar bg-white dark:bg-gray-800 p-4 shadow-sm">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="flex-1 relative">
+                        <i class="fas fa-search absolute left-3 top-3.5 text-gray-400"></i>
+                        <input 
+                            type="text" 
+                            id="search-input"
+                            placeholder="ፈልግ... Search songs, singers..."
+                            class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                        >
+                    </div>
+                    <button id="filter-btn" class="p-3 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700">
+                        <i class="fas fa-filter text-gray-600 dark:text-gray-300"></i>
+                    </button>
+                </div>
+                <div id="filter-tags" class="flex gap-2 overflow-x-auto scrollbar-hide pb-2"></div>
+            </div>
+            <div id="songs-list" class="p-4"></div>
+        </div>
+
+        <!-- Favorites Tab -->
+        <div id="tab-favorites" class="tab-content">
+            <div class="p-4">
+                <h2 class="text-2xl font-bold mb-4 amharic-text dark:text-white">የተወደዱ መዝሙሮች</h2>
+                <div id="favorites-list"></div>
+            </div>
+        </div>
+
+        <!-- Singers Tab -->
+        <div id="tab-singers" class="tab-content">
+            <div class="p-4">
+                <h2 class="text-2xl font-bold mb-4 amharic-text dark:text-white">ዘማሪዎች</h2>
+                <div id="singers-list"></div>
+            </div>
+        </div>
+
+        <!-- Key Tab -->
+        <div id="tab-key" class="tab-content">
+            <div class="p-4">
+                <h2 class="text-2xl font-bold mb-4 dark:text-white">Musical Keys</h2>
+                <div id="keys-list" class="grid grid-cols-2 gap-3"></div>
+            </div>
+        </div>
+
+        <!-- Rhythm Tab -->
+        <div id="tab-rhythm" class="tab-content">
+            <div class="p-4">
+                <h2 class="text-2xl font-bold mb-4 dark:text-white">Rhythms</h2>
+                <div id="rhythms-list" class="grid grid-cols-2 gap-3"></div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="tab-settings" class="tab-content">
+            <div class="p-4">
+                <h2 class="text-2xl font-bold mb-6 amharic-text dark:text-white">ቅንብሮች</h2>
+                
+                <!-- Font Size -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 mb-4 shadow-sm">
+                    <label class="block text-sm font-medium mb-3 dark:text-gray-300">የፊደል መጠን / Font Size</label>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm dark:text-gray-400">A</span>
+                        <input type="range" id="font-size-slider" min="1" max="3" value="2" step="1" class="flex-1">
+                        <span class="text-xl dark:text-gray-400">A</span>
+                    </div>
+                    <div class="text-center mt-2 text-sm text-gray-600 dark:text-gray-400" id="font-size-label">Medium</div>
+                </div>
+
+                <!-- Dark Mode -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 mb-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-medium dark:text-white">የጨለማ ሁነታ / Dark Mode</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Toggle dark theme</div>
+                        </div>
+                        <label class="relative inline-block w-14 h-8">
+                            <input type="checkbox" id="dark-mode-toggle" class="opacity-0 w-0 h-0 peer">
+                            <span class="absolute cursor-pointer inset-0 bg-gray-300 rounded-full transition-all peer-checked:bg-blue-600 before:absolute before:content-[''] before:h-6 before:w-6 before:left-1 before:bottom-1 before:bg-white before:rounded-full before:transition-all peer-checked:before:translate-x-6"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Language -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 mb-4 shadow-sm">
+                    <label class="block text-sm font-medium mb-3 dark:text-gray-300">ቋንቋ / Language</label>
+                    <select id="language-select" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="am">አማርኛ (Amharic)</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+
+                <!-- Offline Mode -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 mb-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-medium dark:text-white">Offline Mode</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Always enabled</div>
+                        </div>
+                        <i class="fas fa-check-circle text-green-500 text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- About -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm">
+                    <h3 class="font-bold text-lg mb-2 amharic-text dark:text-white">ስለ መተግበሪያው</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-2 amharic-text">
+                        Hymns ለእየሱስ የኢትዮጵያ ፕሮቴስታንት መዝሙሮች ስብስብ ነው። ለአምልኮ፣ ለግል ጸሎት እና ለቤተክርስቲያን አገልግሎት የተዘጋጀ።
+                    </p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                        Ethiopian Protestant hymns collection for worship, personal devotion, and church ministry.
+                    </p>
+                    <div class="text-xs text-gray-500 dark:text-gray-500 mt-4">
+                        Version 1.0.0<br>
+                        © 2026 Hymns ለእየሱስ
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+        <div class="grid grid-cols-6 h-16">
+            <button class="nav-item active flex flex-col items-center justify-center gap-1 text-xs" data-tab="songs">
+                <i class="fas fa-music text-lg"></i>
+                <span>Songs</span>
+            </button>
+            <button class="nav-item flex flex-col items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400" data-tab="favorites">
+                <i class="fas fa-heart text-lg"></i>
+                <span>Favorites</span>
+            </button>
+            <button class="nav-item flex flex-col items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400" data-tab="singers">
+                <i class="fas fa-microphone text-lg"></i>
+                <span>Singers</span>
+            </button>
+            <button class="nav-item flex flex-col items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400" data-tab="key">
+                <i class="fas fa-key text-lg"></i>
+                <span>Key</span>
+            </button>
+            <button class="nav-item flex flex-col items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400" data-tab="rhythm">
+                <i class="fas fa-drum text-lg"></i>
+                <span>Rhythm</span>
+            </button>
+            <button class="nav-item flex flex-col items-center justify-center gap-1 text-xs text-gray-500 dark:text-gray-400" data-tab="settings">
+                <i class="fas fa-cog text-lg"></i>
+                <span>Settings</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Song Detail Modal -->
+    <div id="song-modal" class="modal">
+        <div class="modal-content w-full m-4">
+            <div class="sticky top-0 bg-white dark:bg-gray-800 p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between z-10">
+                <button id="close-modal" class="text-2xl text-gray-600 dark:text-gray-300">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <button id="toggle-favorite" class="text-2xl">
+                    <i class="far fa-heart"></i>
+                </button>
+            </div>
+            <div id="song-detail" class="p-6"></div>
+        </div>
+    </div>
+
+    <!-- Filter Modal -->
+    <div id="filter-modal" class="modal">
+        <div class="modal-content w-full m-4 max-h-[80vh]">
+            <div class="sticky top-0 bg-white dark:bg-gray-800 p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                <h3 class="text-lg font-bold dark:text-white">Filters</h3>
+                <button id="close-filter-modal" class="text-2xl text-gray-600 dark:text-gray-300">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-4">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2 dark:text-gray-300">Song Type</label>
+                    <div id="type-filters" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2 dark:text-gray-300">Musical Key</label>
+                    <div id="key-filters" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2 dark:text-gray-300">Rhythm</label>
+                    <div id="rhythm-filters" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="flex gap-2">
+                    <button id="clear-filters" class="flex-1 py-3 border border-gray-300 dark:border-gray-600 rounded-lg dark:text-white">Clear All</button>
+                    <button id="apply-filters" class="flex-1 py-3 bg-blue-600 text-white rounded-lg">Apply</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

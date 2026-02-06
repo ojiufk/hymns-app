@@ -1,0 +1,29 @@
+{
+  "name": "Hymns ለእየሱስ - Ethiopian Protestant Songs",
+  "short_name": "Hymns ለእየሱስ",
+  "description": "Ethiopian Protestant gospel song lyrics for worship, church, and personal devotion",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e40af",
+  "theme_color": "#1e40af",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["music", "lifestyle", "entertainment"],
+  "lang": "am",
+  "dir": "ltr",
+  "scope": "/",
+  "prefer_related_applications": false
+}
